@@ -132,9 +132,10 @@ class FloatingService : Service() {
         novo.startListening(pedido)
     }
 
-    private fun falar(frase: String) {
+        private fun falar(frase: String) {
+        android.widget.Toast.makeText(this, frase, android.widget.Toast.LENGTH_LONG).show()
         voz.speak(frase, TextToSpeech.QUEUE_FLUSH, null, "ia")
-    }
+        }
 
     override fun onDestroy() {
         ouvido?.destroy()
