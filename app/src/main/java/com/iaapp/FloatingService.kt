@@ -123,7 +123,7 @@ class FloatingService : Service() {
                 val texto = results
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     ?.firstOrNull() ?: return
-                falar("Sim, mestre. Você disse: $texto")
+                falar(responder(this@FloatingService, texto))
             }
         })
         val pedido = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
