@@ -19,6 +19,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.app.ServiceCompat
 import java.util.Locale
 import kotlin.math.abs
@@ -123,7 +124,7 @@ class FloatingService : Service() {
                 val texto = results
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     ?.firstOrNull() ?: return
-                falar(responder(this@FloatingService, texto))
+                Cerebro.executar(this@FloatingService, texto, this@FloatingService::falar)
             }
         })
         val pedido = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -132,10 +133,10 @@ class FloatingService : Service() {
         novo.startListening(pedido)
     }
 
-        private fun falar(frase: String) {
-        android.widget.Toast.makeText(this, frase, android.widget.Toast.LENGTH_LONG).show()
+    private fun falar(frase: String) {
+        Toast.makeText(this, frase, Toast.LENGTH_LONG).show()
         voz.speak(frase, TextToSpeech.QUEUE_FLUSH, null, "ia")
-        }
+    }
 
     override fun onDestroy() {
         ouvido?.destroy()
