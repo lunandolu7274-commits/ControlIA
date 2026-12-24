@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -11,10 +13,18 @@ import android.text.InputType
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
+    private val escolherFoto =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            if (uri != null) salvarFoto(uri)
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val dados = getSharedPreferences("ia", Context.MODE_PRIVATE)
@@ -30,6 +40,18 @@ class MainActivity : AppCompatActivity() {
         val regras = EditText(this)
         regras.hint = "Suas regras"
         regras.setText(dados.getString("regras", "Me chame de mestre."))
+
+        val foto = Button(this)
+        foto.text = "Escolher foto"
+        foto.setOnClickListener { escolherFoto.launch("image/*") }
+
+        val voz = Button(this)
+        voz.text = "Trocar voz"
+        voz.setOnClickListener {
+            dados.edit().putInt("voz", dados.getInt("voz", 0) + 1).apply()
+            stopService(Intent(this, FloatingService::class.java))
+            Toast.makeText(this, "Toque em ligar pra ouvir", Toast.LENGTH_SHORT).show()
+        }
 
         val ligar = Button(this)
         ligar.text = "Salvar e ligar IA"
@@ -49,9 +71,24 @@ class MainActivity : AppCompatActivity() {
 
         tela.addView(chave)
         tela.addView(regras)
+        tela.addView(foto)
+        tela.addView(voz)
         tela.addView(ligar)
         tela.addView(desligar)
         setContentView(tela)
+    }
+
+    private fun salvarFoto(uri: Uri) {
+        val opcoes = BitmapFactory.Options()
+        opcoes.inSampleSize = 4
+        val imagem = contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, opcoes)
+        } ?: return
+        File(filesDir, "foto.png").outputStream().use {
+            imagem.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        stopService(Intent(this, FloatingService::class.java))
+        Toast.makeText(this, "Foto salva", Toast.LENGTH_SHORT).show()
     }
 
     private fun ligarIA() {
