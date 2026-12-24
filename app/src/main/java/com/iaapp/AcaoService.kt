@@ -2,8 +2,11 @@ package com.iaapp
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.graphics.Bitmap
 import android.graphics.Path
 import android.graphics.Rect
+import android.os.Build
+import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.text.Normalizer
@@ -24,6 +27,32 @@ class AcaoService : AccessibilityService() {
     override fun onDestroy() {
         instancia = null
         super.onDestroy()
+    }
+
+    fun foto(pronto: (Bitmap?) -> Unit) {
+        if (Build.VERSION.SDK_INT < 30) {
+            pronto(null)
+            return
+        }
+        takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor,
+            object : AccessibilityService.TakeScreenshotCallback {
+                override fun onSuccess(r: AccessibilityService.ScreenshotResult) {
+                    val bruto = Bitmap.wrapHardwareBuffer(r.hardwareBuffer, r.colorSpace)
+                    val copia = bruto?.copy(Bitmap.Config.ARGB_8888, false)
+                    r.hardwareBuffer.close()
+                    pronto(copia)
+                }
+
+                override fun onFailure(errorCode: Int) {
+                    pronto(null)
+                }
+            })
+    }
+
+    fun tocarEm(x: Float, y: Float) {
+        val caminho = Path()
+        caminho.moveTo(x, y)
+        gesto(caminho, 60)
     }
 
     fun rolar(paraBaixo: Boolean) {
@@ -57,9 +86,7 @@ class AcaoService : AccessibilityService() {
         }
         val area = Rect()
         alvo.getBoundsInScreen(area)
-        val caminho = Path()
-        caminho.moveTo(area.exactCenterX(), area.exactCenterY())
-        gesto(caminho, 50)
+        tocarEm(area.exactCenterX(), area.exactCenterY())
         return true
     }
 
