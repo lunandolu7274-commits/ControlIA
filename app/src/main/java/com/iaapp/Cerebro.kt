@@ -53,7 +53,7 @@ object Cerebro {
                             if (minha == rodada) agir(c, pedido, falar, minha, n, feito, r, imagem)
                         }
                     } catch (e: Exception) {
-                        principal.post { falar("Deu erro, mestre. ${e.message}") }
+                        principal.post { falar("Deu erro, mestre. " + e.message) }
                     }
                 }.start()
             }
@@ -64,6 +64,7 @@ object Cerebro {
                      feito: String, r: JSONObject, imagem: Bitmap) {
         val tela = AcaoService.instancia ?: return
         val acao = r.optString("acao")
+        val fala = r.optString("fala")
         when (acao) {
             "toque" -> tela.tocarEm(
                 (r.optDouble("x", 500.0) / 1000 * imagem.width).toFloat(),
@@ -74,4 +75,8 @@ object Cerebro {
             "voltar" -> tela.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
             "abrir" -> responder(c, "abre " + r.optString("app"))
             else -> {
-                falar(r.optString("fala", "Terminei, m
+                falar("Terminei, mestre. " + fala)
+                return
+            }
+        }
+        val historico = feito + "
